@@ -77,6 +77,18 @@ a:hover { color: var(--accent); }
   background: repeating-linear-gradient(135deg, transparent 0 14px, var(--contour) 14px 15px), var(--paper); }
 .photo.missing img { display: none; }
 .photo.missing::after { content: attr(data-hint); font-family: var(--mono); font-size: 12px; color: var(--soft); text-align: center; padding: 16px; }
+.photo .pcap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 28px 14px 30px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; }
+.photo.missing .pcap { background: none; color: var(--soft); padding-bottom: 34px; }
+.gallery { position: relative; border-radius: 4px; overflow: hidden; background: var(--paper); }
+.g-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.g-track::-webkit-scrollbar { display: none; }
+.g-track > .photo { flex: 0 0 100%; height: 100%; scroll-snap-align: start; border-radius: 0; aspect-ratio: auto !important; transform: none !important; box-shadow: none !important; max-width: none !important; margin: 0 !important; }
+.g-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; opacity: .85; display: grid; place-items: center; padding: 0 0 3px; }
+.g-btn:hover { color: var(--accent); opacity: 1; }
+.g-prev { left: 10px; } .g-next { right: 10px; }
+.g-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 7px; }
+.g-dots button { width: 8px; height: 8px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.55); cursor: pointer; }
+.g-dots button[aria-current="true"] { background: var(--accent); }
 .photo figcaption, .cap { font-family: var(--mono); font-size: 12px; color: var(--soft); margin-top: 8px; }
 
 /* ---------- hero ---------- */
@@ -86,7 +98,7 @@ a:hover { color: var(--accent); }
 .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 24px; }
 .hero h1 em { font-style: italic; color: var(--accent); }
 .hero .follow { font-size: 19px; color: var(--soft); max-width: 560px; margin: 0 0 28px; }
-.hero .photo { aspect-ratio: 4 / 5; transform: rotate(1.2deg); box-shadow: 0 18px 40px -20px rgba(0,0,0,.35); }
+.hero .photo, .hero .gallery { aspect-ratio: 4 / 5; transform: rotate(1.2deg); box-shadow: 0 18px 40px -20px rgba(0,0,0,.35); }
 .hero .interests { font-size: 15px; color: var(--soft); max-width: 560px; margin: -14px 0 28px; }
 .links { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 15px; }
 .links a { display: inline-flex; gap: 7px; align-items: center; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
@@ -119,13 +131,14 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 
 .facts li::before { content: "◎"; position: absolute; left: 0; color: var(--accent); font-size: 14px; top: 14px; }
 .toolkit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 32px; margin: 72px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
 .toolkit div { min-width: 0; }
-.origin .photo { aspect-ratio: 3 / 4; margin-top: 8px; }
+.origin .photo, .origin .gallery { aspect-ratio: 3 / 4; margin-top: 8px; }
 
 /* work stories: alternating photo + text, magazine style */
-.story { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-bottom: 96px; }
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; margin-bottom: 96px; }
 .story:last-child { margin-bottom: 0; }
 .story:nth-child(even) .photo { order: 2; }
-.story .photo { aspect-ratio: 4 / 3; }
+.story .photo, .story .gallery { aspect-ratio: 4 / 3; }
+.story:nth-child(even) .gallery { order: 2; }
 .story .tagline { font-family: var(--mono); font-size: 12.5px; color: var(--soft); margin-bottom: 10px; }
 .story p { margin: 0 0 14px; color: var(--soft); }
 .story p strong { color: var(--ink); font-weight: 500; }
@@ -138,8 +151,11 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 
 .more summary::before { content: "+ "; }
 .more[open] summary::before { content: "− "; }
 .more[open] summary { margin-bottom: 10px; }
-.more p { font-size: 15.5px; }
-.more .tech { font-family: var(--mono); font-size: 13px; line-height: 1.6; border-left: 2px solid var(--accent); padding-left: 12px; }
+.more ul { margin: 0 0 12px; padding-left: 20px; color: var(--soft); font-size: 15.5px; }
+.more li { margin-bottom: 6px; }
+.more li::marker { color: var(--accent); }
+.story .more .tools, .project .more .tools { font-size: 14px; color: var(--soft); margin: 0; }
+.more .tools b { color: var(--ink); font-weight: 500; }
 
 /* how I work: three overlapping circles */
 .venn { width: 100%; max-width: 420px; }
@@ -166,12 +182,12 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 
 
 /* off the clock */
 .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; }
-.project .photo { aspect-ratio: 16 / 10; margin-bottom: 16px; }
+.project .photo, .project .gallery { aspect-ratio: 16 / 10; margin-bottom: 16px; }
 .project h3 { font-size: 21px; }
 .project p { color: var(--soft); font-size: 15.5px; margin: 0 0 10px; }
 .status { font-family: var(--mono); font-size: 11.5px; color: var(--accent); }
-.life { margin-top: 72px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.life .photo { aspect-ratio: 1; }
+.life { margin: 72px auto 0; max-width: 820px; }
+.life .photo, .life .gallery { aspect-ratio: 3 / 2; }
 
 /* contact */
 footer { padding: 104px 0 56px; text-align: center; }
@@ -192,7 +208,7 @@ footer .links { justify-content: center; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
   .reveal { opacity: 1; transform: none; }
-  .hero .photo { transform: none; }
+  .hero .photo, .hero .gallery { transform: none; }
 }
 
 @media (max-width: 900px) {
@@ -200,21 +216,29 @@ footer .links { justify-content: center; }
   .side { position: static; }
   .toolkit { grid-template-columns: 1fr 1fr; }
   .story:nth-child(even) .photo { order: 0; }
-  .hero .photo { max-width: 360px; transform: none; }
+  .hero .photo, .hero .gallery { max-width: 360px; transform: none; }
+  .story:nth-child(even) .gallery { order: 0; }
   .record > h3 { position: static; }
   .projects { grid-template-columns: 1fr; }
-  .life { grid-template-columns: repeat(2, 1fr); }
   section { padding: 72px 0; }
   .story { margin-bottom: 64px; }
+  .origin .photo, .origin .gallery { aspect-ratio: 4 / 3; max-width: 520px; }
+  .proof div { flex: 1 1 45%; }
 }
-@media (max-width: 640px) { .bar nav { display: none; } }
+@media (max-width: 640px) {
+  .bar .wrap { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 6px; row-gap: 2px; }
+  .bar nav { order: 3; width: 100%; gap: 18px; }
+  .bar nav a { font-size: 13.5px; }
+  .toolkit { grid-template-columns: 1fr; gap: 18px; }
+  .hero .photo, .hero .gallery { max-width: 300px; }
+}
 
 /* ---------- print: a clean resume ---------- */
 @media print {
   :root, [data-theme="dark"] { --bg:#fff; --paper:#fff; --ink:#000; --soft:#333; --line:#bbb; --accent:#8a3412; --accent-soft:transparent; }
   @page { margin: .55in; }
   body { font-size: 10pt; line-height: 1.4; }
-  .bar, #topo, .photo, .life, #projects, .venn, .facts-h, .facts, .side .cap, .links .pdf, .no-print { display: none !important; }
+  .bar, #topo, .photo, .gallery, .life, #lifeCap, #projects, .venn, .facts-h, .facts, .side .cap, .links .pdf, .no-print { display: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
   section, .hero { padding: 8pt 0; }
   .hero-grid, .origin, .story, .record { display: block; }
@@ -259,8 +283,14 @@ const CONTENT = {
   kicker: "GIS Data Analyst II at Mission Aviation Fellowship · Northern Kentucky (Cincinnati area)",
   headline: "I work with data, make maps, and build software.",
   follow: "I work at Mission Aviation Fellowship (MAF), a nonprofit that flies small planes to remote communities that are hard to reach any other way. I build the data systems, maps, and apps that pilots and staff use to plan flights and make decisions. I started there right out of college as a junior GIS analyst, and the job has grown a lot since then. These days it's databases, data pipelines, web apps, and a lot of AI.",
-  interests: "Things I'm interested in: software development, data engineering, GIS, AI, humanitarian tech, and sports.",
-  heroPhoto: { src: "images/cole.jpg", alt: "Portrait of Cole McCall" },
+  interests: "Things I'm interested in: software development, data engineering, GIS, AI, research and teaching, humanitarian work, and sports.",
+  // Any photo spot can be one photo { } or a list [ ] of photos, which shows as a rotating gallery.
+  // "caption" is optional and shows over the bottom of the photo.
+  heroPhoto: [
+    { src: "images/cole.jpg", alt: "Cole McCall", hint: "images/cole.jpg\n(portrait)" },
+    { src: "images/cole-2.jpg", alt: "", hint: "images/cole-2.jpg\n(personal or work photo)" },
+    { src: "images/cole-3.jpg", alt: "", hint: "images/cole-3.jpg\n(personal or work photo)" }
+  ],
 
   links: {
     github: "https://github.com/colemccall",
@@ -279,12 +309,20 @@ const CONTENT = {
   origin: {
     heading: "How I got here",
     paragraphs: [
-      "I studied computer science at Northwest Nazarene University in Idaho. I thought I'd end up as a software developer, but I got into GIS (basically, data and software built around maps) through a research job. We were mapping wildfires using drones, satellite imagery, and machine learning. I worked on that for two years and ended up on three published papers.",
-      "I also TA'd a lot in college: databases, computer architecture, data structures, C++, and the spatial analysis class twice. I started an evening help lab for one of those classes. A few people came at first, and by the end most of the class was showing up.",
-      "My senior year I worked as an assistant at the Esri Developer Summit (Esri makes most of the GIS software the industry uses). That's where I figured out this was what I wanted to do. Two months later I started at MAF.",
-      "I was hired as a Jr. GIS Analyst, was promoted to GIS Analyst I a few months later, and became a GIS Data Analyst II the next year. The title still says GIS, but the work has grown well past maps. I've also done part-time contract work on the side, building web mapping apps and running a company's GIS servers on AWS."
+      "I studied computer science at Northwest Nazarene University in Idaho. I got into GIS, which is the data and software behind maps, through a research job mapping wildfires with drones, satellite imagery, and machine learning. I worked on that for two years and ended up on three published papers.",
+      "I was also a TA for a lot of classes, including databases, computer architecture, data structures, C++, and spatial analysis. For one of them I started an evening help lab. It started with 3 or 4 students and grew to most of the class.",
+      "My senior year I was an assistant at the Esri Developer Summit. Esri makes ArcGIS, the main software used in GIS. That's where I figured out this was what I wanted to do, and two months later I started at MAF.",
+      "I was hired as a Jr. GIS Analyst in 2023. A few months later I was promoted to GIS Analyst I, and in 2024 to GIS Data Analyst II. I still make maps, but most of my time now goes to databases, data pipelines, apps, and AI.",
+      "On the side, I've done part-time contract work building web mapping apps and managing GIS servers on AWS."
     ],
-    photo: { src: "images/origin.jpg", alt: "", hint: "images/origin.jpg\n(Dev Summit, research, or drone fieldwork)" },
+    photo: [
+      { src: "images/devsummit-1.jpg", alt: "", caption: "Esri Developer Summit, 2023", hint: "images/devsummit-1.jpg\n(Dev Summit)" },
+      { src: "images/devsummit-2.jpg", alt: "", caption: "Esri Developer Summit, 2023", hint: "images/devsummit-2.jpg\n(Dev Summit)" },
+      { src: "images/research-1.jpg", alt: "", caption: "Wildfire research at NNU", hint: "images/research-1.jpg\n(NNU research)" },
+      { src: "images/research-2.jpg", alt: "", caption: "Wildfire research at NNU", hint: "images/research-2.jpg\n(NNU research)" },
+      { src: "images/drone-1.jpg", alt: "", caption: "Flying my drone", hint: "images/drone-1.jpg\n(your drone flying)" },
+      { src: "images/drone-2.jpg", alt: "", caption: "Flying my drone", hint: "images/drone-2.jpg\n(your drone flying)" }
+    ],
     factsHeading: "",
     facts: []
   },
@@ -296,35 +334,35 @@ const CONTENT = {
         title: "Airstrip maps",
         tagline: "Python · ArcGIS · web apps",
         summary: "Pilots need a good map of every airstrip they land on. I built a system that makes those maps straight from our GIS data, plus web apps so pilots and staff can keep the airstrip info up to date themselves.",
-        more: "<p>Before landing somewhere, pilots need to know how to approach the airstrip, what the terrain around it looks like, and how the runway slopes. MAF flies into over a thousand airstrips, many of them short and unpaved. For a long time a lot of those maps were drawn by hand or in Excel or Paint.</p><p>Now a pilot can request a map and have it in their email a few minutes later. The editing apps don't require any GIS knowledge, and pilots and editors have made more than 10,000 edits with them.</p><p class=\"tech\">Python and ArcPy (elevation profiles sampled from a DEM along each runway, with adjustable resolution and smoothing), automated ArcGIS Pro layouts, Power Automate, Survey123, Experience Builder, ArcGIS Maps SDK for JavaScript.</p>",
+        more: {"points": ["Before landing, pilots need to know how to approach the airstrip, what the terrain around it looks like, and how the runway slopes.", "MAF flies into over a thousand airstrips, many of them short and unpaved. A lot of these maps used to be drawn by hand or in Excel or Paint.", "Now a pilot can request a map and get it by email a few minutes later.", "The editing apps don't need any GIS knowledge. Pilots and editors have made more than 10,000 edits with them.", "The elevation profiles are made by sampling terrain data along each runway, with adjustable resolution and smoothing."], "tools": "Python, ArcPy, ArcGIS Pro, Power Automate, Survey123, Experience Builder, ArcGIS Maps SDK for JavaScript"},
         photo: { src: "images/airstrip.jpg", alt: "", hint: "images/airstrip.jpg\n(only an airstrip MAF has approved for public use)" }
       },
       {
         title: "3D incident explorer",
         tagline: "3D web app · flight data",
         summary: "When something goes wrong on a flight, the safety team needs to understand exactly what happened. I built a 3D tool that loads the real flight data on top of the terrain.",
-        more: "<p>You can move through the flight and see when and where an incident happened, and what the plane was doing at that point. It's used for anything from a rough landing to a more serious incident.</p><p class=\"tech\">ArcGIS Maps SDK for JavaScript (3D scene). Scheduled Python pipelines load flight tracks and avionics data into an enterprise geodatabase.</p>",
+        more: {"points": ["You can move through a flight and see when and where an incident happened, and what the plane was doing at that point.", "It's used for anything from a rough landing to a more serious incident.", "Scheduled Python pipelines load the flight tracks and avionics data into our enterprise geodatabase."], "tools": "ArcGIS Maps SDK for JavaScript (3D), Python, SQL Server"},
         photo: { src: "images/incident.jpg", alt: "", hint: "images/incident.jpg\n(3D explorer screenshot)" }
       },
       {
         title: "VR program",
         tagline: "VR · documentation · support",
         summary: "MAF has a VR experience that puts people at churches and events in the cockpit of an MAF flight. When the developer who built it left, I took it over.",
-        more: "<p>There was very little documentation to go on. I figured out how it all worked and got it running reliably on around 30 headsets. Then I wrote a full set of guides and trained two people to run it at events.</p><p class=\"tech\">Reverse-engineered the deployment. Eight guides, about 20,000 words. On-call support during live events. Two production headset sets plus spares.</p>",
+        more: {"points": ["There was very little documentation, so I worked out how the whole setup worked.", "I got it running reliably on around 30 headsets: two sets for events plus spares.", "I wrote eight guides, about 20,000 words, covering setup, maintenance, and running events.", "I trained two people to run it, and I'm on call during live events."], "tools": ""},
         photo: { src: "images/vr.jpg", alt: "", hint: "images/vr.jpg\n(VR setup at an event)" }
       },
       {
         title: "AI at MAF",
         tagline: "AI development · standards",
         summary: "I'm on the team that decides how MAF uses AI, and I'm building with it too.",
-        more: "<p>Besides the main AI decision-making team, I'm in smaller groups on UI/UX, data management, and best practices. Right now I'm building a custom platform that helps MAF plan major maintenance and estimate what it will cost over the next 11 years.</p><p class=\"tech\">AI-assisted development with Claude Code.</p>",
+        more: {"points": ["Besides the main AI decision-making team, I'm in smaller groups on UI/UX, data management, and best practices.", "Right now I'm building a custom platform that helps MAF plan major maintenance and estimate what it will cost over the next 11 years."], "tools": "Claude Code"},
         photo: { src: "images/ai.jpg", alt: "", hint: "images/ai.jpg\n(optional: whiteboard, team, or app)" }
       },
       {
         title: "Running the GIS platform",
         tagline: "ArcGIS Enterprise · databases · pipelines",
         summary: "I help run MAF's ArcGIS Enterprise system, which is where our maps, apps, and GIS data live. When I started, a couple of people used it. Now staff in more than ten countries rely on it.",
-        more: "<p class=\"tech\">Co-administered with our senior architect. About 250 published layers. Database views and schemas across production and development. Patching, backups, and disaster recovery. Python pipelines on hourly, daily, and weekly schedules that connect data to dashboards, reports, and other systems.</p>",
+        more: {"points": ["I co-administer it with our senior architect.", "It has about 250 published layers, plus the database views and schemas behind them in production and development.", "I handle patching, backups, and disaster recovery.", "I built Python pipelines on hourly, daily, and weekly schedules that connect our data to dashboards, reports, and other systems."], "tools": "ArcGIS Enterprise, SQL Server, Python"},
         photo: null
       }
     ]
@@ -393,25 +431,25 @@ const CONTENT = {
     items: [
       { title: "College football ratings", status: "In progress",
         text: "I've been a big college football fan for a long time, so I'm building my own team ratings.",
-        more: "<p>My ratings weight what a team has actually done more than what they're supposed to be. I'm also building it for fans who want to play \"what if\": flip a result and see what happens to the rankings.</p>",
+        more: {"points": ["My ratings weight what a team has actually done more than what they were supposed to be.", "I'm also building it for fans who want to play \"what if\": flip a result and see what happens to the rankings."], "tools": ""},
         link: "", photo: { src: "images/cfb.jpg", alt: "", hint: "images/cfb.jpg\n(app screenshot)" } },
       { title: "Fitness app", status: "In progress",
         text: "A way to see the stats Apple Watch and Strava put behind a paywall, without paying for premium.",
-        more: "<p>I'm also adding a year-in-review feature like Spotify Wrapped. It's been a really fun one to build.</p>",
+        more: {"points": ["I'm also adding a year-in-review feature like Spotify Wrapped. It's been a really fun one to build."], "tools": ""},
         link: "", photo: { src: "images/fitness.jpg", alt: "", hint: "images/fitness.jpg\n(app screenshot)" } }
     ],
     life: [
-      { src: "images/life-1.jpg", hint: "images/life-1.jpg\n(Boise State game)" },
-      { src: "images/life-2.jpg", hint: "images/life-2.jpg\n(hiking)" },
-      { src: "images/life-3.jpg", hint: "images/life-3.jpg\n(the golden retriever)" },
-      { src: "images/life-4.jpg", hint: "images/life-4.jpg\n(flag football or Cincinnati)" }
+      { src: "images/life-1.jpg", alt: "", caption: "Boise State football", hint: "images/life-1.jpg\n(Boise State game)" },
+      { src: "images/life-2.jpg", alt: "", caption: "Hiking", hint: "images/life-2.jpg\n(hiking)" },
+      { src: "images/life-3.jpg", alt: "", caption: "My golden retriever", hint: "images/life-3.jpg\n(the golden retriever)" },
+      { src: "images/life-4.jpg", alt: "", caption: "Flag football", hint: "images/life-4.jpg\n(flag football)" }
     ],
     lifeCaption: "Outside of work: Boise State football, flag football on Wednesdays, hiking, and my golden retriever."
   },
 
   contact: {
     heading: "Contact",
-    sub: "If you're working on humanitarian tech, sports data, or anything nearby, I'd like to hear about it. Email is the best way to reach me."
+    sub: "I'm interested in a lot of things: software, data engineering, GIS, AI, research and teaching, humanitarian work, and sports. If you're working on something in any of those areas, or a mix of them, I'd like to hear about it. Email is the best way to reach me."
   }
 };
 /* ======================= END OF CONTENT ======================= */
@@ -462,14 +500,6 @@ const CONTENT = {
               </div>
       <div class="side">
         <div id="originPhoto"></div>
-        <svg class="venn" viewBox="0 0 420 380" role="img" aria-label="Venn diagram: data and software, AI, and geospatial overlap in what I build">
-          <circle cx="150" cy="140" r="110"/><circle cx="270" cy="140" r="110"/><circle cx="210" cy="245" r="110"/>
-          <text x="110" y="115">Data &amp;</text><text x="110" y="132">software</text>
-          <text x="310" y="124">AI</text>
-          <text x="210" y="305">Geospatial</text>
-          <text class="center" x="210" y="182">what I build</text>
-        </svg>
-        <p class="cap" id="howIntro" hidden></p>
       </div>
     </div>
     <dl class="toolkit" id="toolkit"></dl>
@@ -517,10 +547,23 @@ const CONTENT = {
     const hint = (p.hint || p.src).replace(/"/g, "&quot;");
     return `<figure class="photo ${extraClass || ""}" data-hint="${hint}">
       <img src="${p.src}" alt="${p.alt || ""}" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+      ${p.caption ? `<figcaption class="pcap">${p.caption}</figcaption>` : ""}
     </figure>`;
   }
 
-  const more = (html) => html ? `<details class="more"><summary>More</summary>${ph(html)}</details>` : "";
+  // One photo, or a rotating gallery when given a list
+  function gallery(list) {
+    list = [].concat(list || []).filter(Boolean);
+    if (list.length < 2) return photo(list[0]);
+    return `<div class="gallery" role="region" aria-roledescription="carousel" aria-label="Photos">
+      <div class="g-track" tabindex="0">${list.map(p => photo(p, "g-slide")).join("")}</div>
+      <button class="g-btn g-prev" type="button" aria-label="Previous photo">&#8249;</button>
+      <button class="g-btn g-next" type="button" aria-label="Next photo">&#8250;</button>
+      <div class="g-dots">${list.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}"></button>`).join("")}</div>
+    </div>`;
+  }
+
+  const more = (m) => m ? `<details class="more"><summary>More</summary><ul>${m.points.map(x => `<li>${ph(x)}</li>`).join("")}</ul>${m.tools ? `<p class="tools"><b>Tools:</b> ${m.tools}</p>` : ""}</details>` : "";
 
   const I = {
     gh: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>',
@@ -543,17 +586,17 @@ const CONTENT = {
   $("follow").innerHTML = ph(C.follow);
   $("interests").textContent = C.interests || "";
   $("heroLinks").innerHTML = links();
-  $("heroPhoto").innerHTML = photo(Object.assign({ hint: "images/cole.jpg\n(your portrait)" }, C.heroPhoto));
+  $("heroPhoto").innerHTML = gallery(C.heroPhoto);
   $("proof").innerHTML = C.proof.map(p => `<div><b>${ph(p.num)}</b><span>${ph(p.text)}</span></div>`).join("");
 
   $("originHead").textContent = C.origin.heading;
   $("originText").innerHTML = C.origin.paragraphs.map(p => `<p>${ph(p)}</p>`).join("");
-  $("originPhoto").innerHTML = photo(C.origin.photo);
+  $("originPhoto").innerHTML = gallery(C.origin.photo);
 
   $("workHead").textContent = C.work.heading;
   $("stories").innerHTML = C.work.stories.map(s => `
     <article class="story reveal${s.photo ? "" : " no-photo"}">
-      ${photo(s.photo)}
+      ${gallery(s.photo)}
       <div>
         <div class="tagline">${s.tagline}</div>
         <h3>${s.title}</h3>
@@ -562,7 +605,6 @@ const CONTENT = {
       </div>
     </article>`).join("");
 
-  $("howIntro").textContent = C.how.intro;
   $("toolkit").innerHTML = C.how.toolkit.map(t => `<div><dt>${t.group}</dt><dd>${ph(t.items)}</dd></div>`).join("");
 
   const entry = (head, org, when, inner) => `<div class="entry"><div class="entry-head"><b>${head}</b><span class="when">${when}</span></div>${org ? `<div class="org">${org}</div>` : ""}${inner || ""}</div>`;
@@ -574,17 +616,44 @@ const CONTENT = {
   $("projHead").textContent = C.projects.heading;
   $("projIntro").textContent = C.projects.intro;
   $("projGrid").innerHTML = C.projects.items.map(p => `
-    <article class="project">${photo(p.photo)}
+    <article class="project">${gallery(p.photo)}
       <div class="status">${p.status}</div><h3>${p.title}</h3><p>${ph(p.text)}</p>${more(p.more)}
       ${p.link ? `<a href="${p.link}" target="_blank" rel="noopener">See it ↗</a>` : ""}
     </article>`).join("");
-  $("life").innerHTML = C.projects.life.map(l => photo(l)).join("");
+  $("life").innerHTML = gallery(C.projects.life);
   $("lifeCap").textContent = C.projects.lifeCaption;
 
   $("contactHead").textContent = C.contact.heading;
   $("contactSub").textContent = C.contact.sub;
   $("footLinks").innerHTML = links();
   $("fine").textContent = `© ${new Date().getFullYear()} ${C.name}`;
+
+  // Galleries: arrows, dots, swipe, and a slow auto-rotate that pauses on hover/focus
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".gallery").forEach(g => {
+    const t = g.querySelector(".g-track"), n = t.children.length;
+    const dots = [...g.querySelectorAll(".g-dots button")];
+    let timer = null, paused = false;
+    const idx = () => Math.round(t.scrollLeft / t.clientWidth);
+    const go = i => t.scrollTo({ left: ((i + n) % n) * t.clientWidth, behavior: reduceMotion ? "auto" : "smooth" });
+    const mark = () => { const k = idx(); dots.forEach((d, j) => d.setAttribute("aria-current", j === k ? "true" : "false")); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    t.addEventListener("scroll", () => { clearTimeout(t._s); t._s = setTimeout(mark, 60); });
+    g.querySelector(".g-prev").addEventListener("click", () => { stop(); go(idx() - 1); });
+    g.querySelector(".g-next").addEventListener("click", () => { stop(); go(idx() + 1); });
+    dots.forEach((d, j) => d.addEventListener("click", () => { stop(); go(j); }));
+    t.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") { e.preventDefault(); stop(); go(idx() + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stop(); go(idx() - 1); }
+    });
+    g.addEventListener("mouseenter", () => paused = true);
+    g.addEventListener("mouseleave", () => paused = false);
+    g.addEventListener("focusin", () => paused = true);
+    g.addEventListener("focusout", () => paused = false);
+    t.addEventListener("touchstart", stop, { passive: true });
+    if (!reduceMotion) timer = setInterval(() => { if (!paused && !document.hidden) go(idx() + 1); }, 5500);
+    mark();
+  });
 
   // Open every "More" section when printing
   addEventListener("beforeprint", () => document.querySelectorAll("details.more").forEach(d => d.open = true));
