@@ -144,6 +144,8 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 25px; line-height: 
 .story p strong { color: var(--ink); font-weight: 500; }
 .story .result { border-left: 2px solid var(--accent); padding-left: 14px; color: var(--ink); }
 
+.story-links { list-style: none; padding: 0; margin: 16px 0 0; font-size: 15px; }
+.story-links li { margin-bottom: 6px; }
 .story.no-photo { grid-template-columns: 1fr; max-width: var(--text); }
 .more { margin-top: 6px; }
 .more summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--accent); list-style: none; display: inline-block; }
@@ -335,8 +337,12 @@ const CONTENT = {
         title: "Airstrip maps",
         tagline: "Python · ArcGIS · web apps",
         summary: "Pilots need a good map of every airstrip they land on. I built a system that makes those maps straight from our GIS data, plus web apps so pilots and staff can keep the airstrip info up to date themselves.",
-        more: {"points": ["Before landing, pilots need to know how to approach the airstrip, what the terrain around it looks like, and how the runway slopes.", "MAF flies into over a thousand airstrips, many of them short and unpaved. A lot of these maps used to be drawn by hand or in Excel or Paint.", "Now a pilot can request a map and get it by email a few minutes later.", "The editing apps don't need any GIS knowledge. Pilots and editors have made more than 10,000 edits with them.", "The elevation profiles are made by sampling terrain data along each runway, with adjustable resolution and smoothing."], "tools": "Python, ArcPy, ArcGIS Pro, Power Automate, Survey123, Experience Builder, ArcGIS Maps SDK for JavaScript"},
-        photo: { src: "images/airstrip.jpg", alt: "", hint: "images/airstrip.jpg\n(only an airstrip MAF has approved for public use)" }
+        more: {"points": ["Before landing, pilots need to know how to approach the airstrip, what the terrain around it looks like, and how the runway slopes.", "MAF flies into over a thousand airstrips, many of them short and unpaved. A lot of these maps used to be drawn by hand or in Excel or Paint.", "Now a pilot can request a map and get it by email a few minutes later.", "The editing apps don't need any GIS knowledge. Pilots and editors have made more than 10,000 edits with them.", "The elevation profiles are made by sampling terrain data along each runway, with adjustable resolution and smoothing.", "One public example is the Nalca airstrip in Papua, Indonesia, which Esri featured in ArcNews in 2024."], "tools": "Python, ArcPy, ArcGIS Pro, Power Automate, Survey123, Experience Builder, ArcGIS Maps SDK for JavaScript"},
+        links: [
+          { text: "ArcNews article on MAF's 3D airstrip maps (Esri, 2024)", url: "https://www.esri.com/about/newsroom/arcnews/3d-gis-helps-maf-deliver-aid-to-isolated-communities" },
+          { text: "MAF's public GIS StoryMap", url: "https://maf.org/experienceGIS/" }
+        ],
+        photo: { src: "images/nalca.jpg", alt: "Airstrip map of Nalca in Papua, Indonesia", caption: "Nalca airstrip, Papua, Indonesia", hint: "images/nalca.jpg\n(Nalca airstrip map from ArcNews)" }
       },
       {
         title: "3D incident explorer",
@@ -416,7 +422,7 @@ const CONTENT = {
 
   recognition: [
     { title: "Special Achievement in GIS (SAG) Award", org: "Esri", when: "2025" },
-    { title: "ArcNews Spotlight", org: "Esri", when: "2024" },
+    { title: "ArcNews Spotlight", org: "Esri", when: "2024", url: "https://www.esri.com/about/newsroom/arcnews/3d-gis-helps-maf-deliver-aid-to-isolated-communities" },
     { title: "Talks", org: "Esri Safety & Security Summit; Esri User Conference Humanitarian and Nonprofit Community Spotlights", when: "2025" }
   ],
 
@@ -603,6 +609,7 @@ const CONTENT = {
         <h3>${s.title}</h3>
         <p>${ph(s.summary)}</p>
         ${more(s.more)}
+        ${s.links ? `<ul class="story-links">${s.links.map(l => `<li><a href="${l.url}" target="_blank" rel="noopener">${l.text} ↗</a></li>`).join("")}</ul>` : ""}
       </div>
     </article>`).join("");
 
@@ -611,7 +618,7 @@ const CONTENT = {
   const entry = (head, org, when, inner) => `<div class="entry"><div class="entry-head"><b>${head}</b><span class="when">${when}</span></div>${org ? `<div class="org">${org}</div>` : ""}${inner || ""}</div>`;
   $("exp").innerHTML = C.experience.map(e => entry(e.role, e.org, e.when, `<ul>${e.bullets.map(b => `<li>${ph(b)}</li>`).join("")}</ul>`)).join("");
   $("edu").innerHTML = C.education.map(e => entry(e.title, e.org, e.when, `<p>${ph(e.text)}</p>`)).join("");
-  $("rec").innerHTML = C.recognition.map(r => entry(r.title, r.org, r.when)).join("");
+  $("rec").innerHTML = C.recognition.map(r => entry(r.url ? `<a href="${r.url}" target="_blank" rel="noopener">${r.title} ↗</a>` : r.title, r.org, r.when)).join("");
   $("pubs").innerHTML = C.publications.map(p => `<div class="entry"><p style="margin:0;color:var(--ink)">${p.cite} <a href="${p.url}" target="_blank" rel="noopener">Link ↗</a></p></div>`).join("");
 
   $("projHead").textContent = C.projects.heading;
