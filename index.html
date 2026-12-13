@@ -286,8 +286,9 @@ const CONTENT = {
   interests: "Things I'm interested in: software development, data engineering, GIS, AI, research and teaching, humanitarian work, and sports.",
   // Any photo spot can be one photo { } or a list [ ] of photos, which shows as a rotating gallery.
   // "caption" is optional and shows over the bottom of the photo.
+  // "position" picks which part of a photo shows when it is cropped, e.g. "55% 50%" (left-right, top-bottom).
   heroPhoto: [
-    { src: "images/cole.jpg", alt: "Cole McCall", hint: "images/cole.jpg\n(portrait)" },
+    { src: "images/cole.jpg", alt: "Cole McCall at a mountain lake at sunset, with a golden retriever in the water", position: "54% 50%", hint: "images/cole.jpg\n(portrait)" },
     { src: "images/cole-2.jpg", alt: "", hint: "images/cole-2.jpg\n(personal or work photo)" },
     { src: "images/cole-3.jpg", alt: "", hint: "images/cole-3.jpg\n(personal or work photo)" }
   ],
@@ -546,7 +547,7 @@ const CONTENT = {
     if (!p) return "";
     const hint = (p.hint || p.src).replace(/"/g, "&quot;");
     return `<figure class="photo ${extraClass || ""}" data-hint="${hint}">
-      <img src="${p.src}" alt="${p.alt || ""}" loading="lazy" onerror="this.parentNode.classList.add('missing')">
+      <img src="${p.src}" alt="${p.alt || ""}"${p.position ? ` style="object-position:${p.position}"` : ""} loading="lazy" onerror="this.parentNode.classList.add('missing')">
       ${p.caption ? `<figcaption class="pcap">${p.caption}</figcaption>` : ""}
     </figure>`;
   }
