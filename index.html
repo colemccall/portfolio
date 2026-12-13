@@ -79,7 +79,7 @@ a:hover { color: var(--accent); }
 .photo.missing::after { content: attr(data-hint); font-family: var(--mono); font-size: 12px; color: var(--soft); text-align: center; padding: 16px; }
 .photo .pcap { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 28px 14px 30px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; }
 .photo.missing .pcap { background: none; color: var(--soft); padding-bottom: 34px; }
-.gallery { position: relative; border-radius: 4px; overflow: hidden; background: var(--paper); }
+.gallery { width: 100%; position: relative; border-radius: 4px; overflow: hidden; background: var(--paper); }
 .g-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .g-track::-webkit-scrollbar { display: none; }
 .g-track > .photo { flex: 0 0 100%; height: 100%; scroll-snap-align: start; border-radius: 0; aspect-ratio: auto !important; transform: none !important; box-shadow: none !important; max-width: none !important; margin: 0 !important; }
@@ -214,17 +214,19 @@ footer .links { justify-content: center; }
 }
 
 @media (max-width: 900px) {
-  .hero-grid, .origin, .story, .record { grid-template-columns: 1fr; gap: 28px; }
+  .hero-grid, .origin, .story, .record { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero-grid > *, .origin > *, .story > *, .record > * { min-width: 0; }
+  .prose, .story.no-photo, .hero .follow, .hero .interests { max-width: none; }
   .side { position: static; }
   .toolkit { grid-template-columns: 1fr 1fr; }
   .story:nth-child(even) .photo { order: 0; }
-  .hero .photo, .hero .gallery { max-width: 360px; transform: none; }
+  .hero .photo, .hero .gallery { max-width: none; aspect-ratio: 4 / 3; transform: none; }
   .story:nth-child(even) .gallery { order: 0; }
   .record > h3 { position: static; }
   .projects { grid-template-columns: 1fr; }
   section { padding: 72px 0; }
   .story { margin-bottom: 64px; }
-  .origin .photo, .origin .gallery { aspect-ratio: 4 / 3; max-width: 520px; }
+  .origin .photo, .origin .gallery { aspect-ratio: 4 / 3; max-width: none; }
   .proof div { flex: 1 1 45%; }
 }
 @media (max-width: 640px) {
@@ -232,7 +234,6 @@ footer .links { justify-content: center; }
   .bar nav { order: 3; width: 100%; gap: 18px; }
   .bar nav a { font-size: 13.5px; }
   .toolkit { grid-template-columns: 1fr; gap: 18px; }
-  .hero .photo, .hero .gallery { max-width: 300px; }
 }
 
 /* ---------- print: a clean resume ---------- */
